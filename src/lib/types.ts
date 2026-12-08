@@ -4,27 +4,57 @@
 
 import type { Enhet } from "./enheter";
 import type { Vanskelighet } from "./matlaging";
+import type { Maaletype, Utstyr } from "./trening";
 
-export type WorkoutSet = {
+// Én øvelse i brukerens katalog (speiler exercises). incrementKg er
+// øvelsens egen verdi – standarden per utstyr avledes i trening.ts.
+export type Exercise = {
   id: string;
-  workoutId: string;
-  exercise: string;
-  setNumber: number;
-  weightKg: number;
-  reps: number;
+  name: string;
+  measure: Maaletype;
+  equipment: Utstyr;
+  incrementKg: number | null;
+  barKg: number | null;
 };
 
-export type Workout = {
+// Ett GJENNOMFØRT sett (speiler workout_sets – rad = gjort). Hvilke felt
+// som er satt avhenger av øvelsens measure.
+export type WorkoutSet = {
   id: string;
-  date: string; // ISO 8601
-  name: string;
-  durationMin: number;
+  position: number;
+  weightKg: number | null;
+  reps: number | null;
+  seconds: number | null;
+  distanceM: number | null;
+};
+
+// Øvelsen slik den ble gjort i én økt (speiler workout_exercises).
+export type WorkoutExercise = {
+  id: string;
+  position: number;
+  exercise: Exercise;
+  note: string | null;
   sets: WorkoutSet[];
 };
 
+// Én økt (speiler workouts). durationMin er AVLEDET av start/slutt og er
+// null for pågående økter og importerte økter uten kjent varighet.
+export type Workout = {
+  id: string;
+  performedOn: string; // ISO 8601-dato, norsk tid
+  startedAt: string; // ISO 8601-tidspunkt
+  endedAt: string | null; // null = pågår
+  durationMin: number | null;
+  title: string | null;
+  notes: string | null;
+  programDayId: string | null;
+  exercises: WorkoutExercise[];
+};
+
+// Ukevolum (AVLEDET i trening.ts – lagres aldri).
 export type WeeklyVolume = {
   week: string; // "Uke 24"
-  volumeKg: number; // sum av vekt × reps for uken
+  volumeKg: number; // sum av vekt × reps for vekt_reps-sett i uken
 };
 
 export type Account = {
@@ -260,7 +290,7 @@ export type VaneData = {
 };
 
 export type DashboardData = {
-  sisteOkt: Workout;
+  sisteOkt: Workout | null; // null før første økt er logget/importert
   volumtrend: WeeklyVolume[];
   kontoer: Account[];
   portefolje: PortfolioPoint[];
