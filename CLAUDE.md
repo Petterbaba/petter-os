@@ -487,8 +487,10 @@ undersider har i tillegg `TilbakeLenke` (appen har ingen navbar).
    tabeller fremover. Barnetabellene har exists-sjekk i insert OG update
    (øvelser kan byttes). Ren logikk i `src/lib/trening.ts` (e1RM, dobbel
    progresjon, syklusuke/deload, volum, beste sett); volum beregnes der,
-   ikke i et view. Gjenstår PR 2–5 i designdokumentet (import, `/trening`
-   + økt-logging, historikk/fremgang, program + spørreskjema).
+   ikke i et view. **8. des 2026: kun logging først** – program er
+   parkert (blir mal + kjøring når det kommer). Gjenstår PR 2–4: import,
+   `/trening` + økt-logging («Gjenta økt», mål-RPE per øvelse,
+   anstrengelse 1–10 per økt → Apple), historikk/fremgang.
 4. **Journal** (tidligere «notater» – navnet byttet aug. 2026, `notes` står
    ledig til et evt. udatert notat-domene): `journal_entries(written_on,
    title, body)` + skjema. Én innførsel per dag (unik `(user_id,
