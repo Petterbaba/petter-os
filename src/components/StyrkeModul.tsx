@@ -9,46 +9,53 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { WeeklyVolume, Workout, WorkoutSet } from "@/lib/types";
+import type { WeeklyVolume, Workout } from "@/lib/types";
 import { formatDato } from "@/lib/format";
+import { formatVarighet } from "@/lib/matlaging";
+import { besteSett, formatSett } from "@/lib/trening";
 import { DashboardCard } from "./DashboardCard";
 import { ChartTooltip } from "./ChartTooltip";
 
 type StyrkeModulProps = {
-  sisteOkt: Workout;
+  sisteOkt: Workout | null;
   volumtrend: WeeklyVolume[];
 };
 
-// Tyngste sett per øvelse, i rekkefølgen øvelsene ble gjort.
-function toppsett(sets: WorkoutSet[]): WorkoutSet[] {
-  const beste = new Map<string, WorkoutSet>();
-  for (const sett of sets) {
-    const eksisterende = beste.get(sett.exercise);
-    if (!eksisterende || sett.weightKg > eksisterende.weightKg) {
-      beste.set(sett.exercise, sett);
-    }
-  }
-  return [...beste.values()];
-}
-
-const vektFormat = new Intl.NumberFormat("nb-NO", { maximumFractionDigits: 1 });
-
 export function StyrkeModul({ sisteOkt, volumtrend }: StyrkeModulProps) {
+  if (sisteOkt === null) {
+    return (
+      <DashboardCard tittel="Styrke">
+        <p className="text-sm text-ink-3">Ingen økter ennå.</p>
+      </DashboardCard>
+    );
+  }
+
+  // Øktas beste sett per øvelse, i rekkefølgen øvelsene ble gjort.
+  const toppsett = sisteOkt.exercises.flatMap((ovelse) => {
+    const sett = besteSett(ovelse);
+    return sett === null ? [] : [{ ovelse, sett }];
+  });
+
   return (
     <DashboardCard
       tittel="Styrke"
-      hovedtall={sisteOkt.name}
-      undertekst={`Siste økt · ${formatDato(sisteOkt.date)} · ${sisteOkt.durationMin} min`}
+      hovedtall={sisteOkt.title ?? "Økt"}
+      undertekst={
+        `Siste økt · ${formatDato(sisteOkt.performedOn)}` +
+        (sisteOkt.durationMin === null
+          ? ""
+          : ` · ${formatVarighet(sisteOkt.durationMin)}`)
+      }
     >
       <ul className="mb-5 space-y-1.5">
-        {toppsett(sisteOkt.sets).map((sett) => (
+        {toppsett.map(({ ovelse, sett }) => (
           <li
-            key={sett.exercise}
+            key={ovelse.id}
             className="flex items-baseline justify-between gap-3 text-sm"
           >
-            <span className="text-ink-2">{sett.exercise}</span>
+            <span className="text-ink-2">{ovelse.exercise.name}</span>
             <span className="tabular-nums text-ink">
-              {vektFormat.format(sett.weightKg)} kg × {sett.reps}
+              {formatSett(sett, ovelse.exercise.measure)}
             </span>
           </li>
         ))}

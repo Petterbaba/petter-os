@@ -1,9 +1,10 @@
 # Trening (fase 3) – designdokument
 
-Status: **utkast til godkjenning** (16. okt 2026). Ingenting er bygd eller
-migrert. Dokumentet samler beslutningene fra planleggingsøkten, slik at
-neste økt kan starte rett på migrasjonen når åpne spørsmål (nederst) er
-besvart.
+Status: **under bygging** (6. nov 2026). PR 0 (Vercel-region) og PR 1
+(migrasjon `20261106171456_trening`, domenetyper, datalag, ren logikk i
+`src/lib/trening.ts`) er gjort – se Rekkefølge. Dokumentet samlet
+beslutningene fra planleggingsøkten 16. okt; de åpne spørsmålene
+(nederst) gjelder import og UI, ikke skjemaet.
 
 Bakgrunn: [treningsapp-og-apple-health.md](treningsapp-og-apple-health.md)
 (PWA først, egen app senere ved behov).
@@ -329,10 +330,15 @@ Muskelgrupper per øvelse foreslås i implementeringsøkten.
 
 ## Rekkefølge (forslag til PR-er)
 
-0. Vercel-region til Stockholm (uavhengig, gjøres først).
-1. Migrasjon (katalog + program + logg), `database.types.ts`, domenetyper,
-   datalag `src/lib/data/workouts.ts` (erstatter mocken), ren logikk i
-   `src/lib/trening.ts`.
+0. ✓ Vercel-region til Stockholm (`vercel.json`; var `iad1`).
+1. ✓ Migrasjon (katalog + program + logg), `database.types.ts`,
+   domenetyper, datalag `src/lib/data/workouts.ts` (erstatter mocken –
+   dashbordet og `/styrke` viser «Ingen økter ennå» til importen), ren
+   logikk i `src/lib/trening.ts`. Programtypene og -lesingen i datalaget
+   kommer med første konsument (PR 3).
+   **Importregel fastsatt i PR 1:** Gravitus-økter uten varighet får
+   `ended_at = started_at`; `oktVarighetMin` viser dem som ukjent varighet
+   (null), ikke «1 min».
 2. `/trening/importer` + import av historikken; det nåværende programmet
    legges inn i en Claude-økt (dataimport, ikke seed).
 3. `/trening` + pågående økt (optimistisk avhuking, hviletimer,

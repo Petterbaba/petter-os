@@ -28,7 +28,10 @@ Driftsdokumentasjon («hvordan gjør jeg …») bor i wikien `docs/` – se
 - Kjøres lokalt med `npm run dev`. Hosting LIVE (6. sep 2026):
   **https://petter-os.vercel.app** på Vercel Hobby – auto-deploy ved
   push til main, preview-URL per PR (NB: previews deler
-  produksjonsdatabasen). `maxDuration = 60` er satt i `mat/page.tsx`
+  produksjonsdatabasen). Funksjonene kjører i `arn1` (Stockholm, ved
+  databasen) via `regions` i `vercel.json` – standarden `iad1` ga en
+  Atlanterhavskrysning per spørring (nov. 2026; sjekk andre ledd i
+  `x-vercel-id`). `maxDuration = 60` er satt i `mat/page.tsx`
   for kurv-actionen. Nattlig katalogsynk via GitHub Actions
   (offentlig repo = gratis; `SUPABASE_DB_URL` kun som Actions-secret,
   aldri i Vercel). Supabase Site URL skal peke på Vercel-URL-en.
@@ -77,9 +80,9 @@ Driftsdokumentasjon («hvordan gjør jeg …») bor i wikien `docs/` – se
   datalaget, aldri av komponenter.
 - Undersider henter kun sitt eget domene (`/metrikker` → `getVekt()`);
   kun `/dashbord` bruker `getDashboardData()`.
-- Status: **metrics, journal, reiser (trips), mål (goals) og mat (inkl.
-  kokebok) er live på Supabase**; workouts, investments, habits er
-  fortsatt mock.
+- Status: **metrics, journal, reiser (trips), mål (goals), mat (inkl.
+  kokebok) og trening (workouts – skjema + lesing, UI under bygging) er
+  live på Supabase**; investments og habits er fortsatt mock.
 - Delt skjemavalidering: `src/lib/validering.ts` (`erGyldigIsoDato` –
   rund-tur-sjekken alle actions bruker – `parseNorskTall` – norsk
   komma/tusenskille; mål-skjemaet ble tredje konsument og utløste
@@ -474,8 +477,18 @@ undersider har i tillegg `TilbakeLenke` (appen har ingen navbar).
 
 2. **Vaner:** `habits` + `habit_entries` (PK `(habit_id, done_on)`, rad =
    gjennomført); avkryssing på `/vaner`; ekte vaner erstatter mock-generatoren.
-3. **Trening:** `workouts`, `exercises` (normalisert), `workout_sets`,
-   view `weekly_volume`; økt-logging på `/styrke` (revurder zod her).
+3. **Trening:** design og beslutninger i `docs/trening.md` (kilden –
+   gjentas ikke her). Migrasjon `20261106171456_trening` applisert 6. nov
+   2026: katalog (`exercises`, `exercise_aliases`, `exercise_muscles`),
+   program (`training_programs`, `program_days`, `program_exercises`) og
+   logg (`workouts` → `workout_exercises` → `workout_sets`, rad =
+   gjennomført sett). Første migrasjon med eksplisitte grants (revoke
+   anon/authenticated → grant CRUD til authenticated) – malen for nye
+   tabeller fremover. Barnetabellene har exists-sjekk i insert OG update
+   (øvelser kan byttes). Ren logikk i `src/lib/trening.ts` (e1RM, dobbel
+   progresjon, syklusuke/deload, volum, beste sett); volum beregnes der,
+   ikke i et view. Gjenstår PR 2–5 i designdokumentet (import, `/trening`
+   + økt-logging, historikk/fremgang, program + spørreskjema).
 4. **Journal** (tidligere «notater» – navnet byttet aug. 2026, `notes` står
    ledig til et evt. udatert notat-domene): `journal_entries(written_on,
    title, body)` + skjema. Én innførsel per dag (unik `(user_id,
